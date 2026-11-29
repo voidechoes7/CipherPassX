@@ -62,16 +62,20 @@ import type {
 import { FolderPickerModal } from "./FolderPickerModal";
 import { GeneratorPanel } from "./GeneratorPanel";
 import { ThemePicker, UiStylePicker } from "./ThemePicker";
+import { UiLayoutPicker } from "./UiLayoutPicker";
+import type { UiLayoutId } from "../uiLayout";
 
 interface Props {
   status: VaultStatus;
   theme: ThemeId;
   uiStyle: UiStyleId;
+  uiLayout: UiLayoutId;
   fontScale: FontScaleId;
   maskSubtitles: boolean;
   bgLockSeconds: number;
   onThemeChange: (t: ThemeId) => void;
   onUiStyleChange: (s: UiStyleId) => void;
+  onUiLayoutChange: (l: UiLayoutId) => void;
   onFontScaleChange: (f: FontScaleId) => void;
   onMaskSubtitlesChange: (m: boolean) => void;
   onBgLockSecondsChange: (s: number) => void;
@@ -86,11 +90,13 @@ export const SettingsView: React.FC<Props> = ({
   status,
   theme,
   uiStyle,
+  uiLayout,
   fontScale,
   maskSubtitles,
   bgLockSeconds,
   onThemeChange,
   onUiStyleChange,
+  onUiLayoutChange,
   onFontScaleChange,
   onMaskSubtitlesChange,
   onBgLockSecondsChange,
@@ -1900,6 +1906,16 @@ export const SettingsView: React.FC<Props> = ({
          ============================================================ */}
       {section === "appearance" && (
         <div className="space-y-5 deck-animate">
+          <div className="cyber-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <UiLayoutPicker value={uiLayout} onChange={onUiLayoutChange} />
+            <div className="flex items-center justify-between border-t border-slate-800/80 pt-2.5 text-[11px] text-slate-400">
+              <span>Standalone Sync Status</span>
+              <span className="font-mono font-semibold text-cyan-300">
+                CipherPass v0.8.0 · Synced with CipherOne v1.6.0
+              </span>
+            </div>
+          </div>
+
           {/* Font Size / Text Scale */}
           <div className="cyber-panel rounded-2xl p-4 sm:p-5 space-y-3">
             <div>

@@ -280,13 +280,13 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
             TAG="v${APP_VER}"
           fi
-          NOTES="CipherPass $TAG — Accessibility, Long-Press Copy, Persistent Clipboard Timer & Transparent Security Audit: (1) Press-and-hold (long-press) any entry in your vault list to instantly copy its password with haptic & visual feedback and automatic clipboard wipe; (2) Instant Clipboard Auto-Clear Limit presets (10s / 15s / 30s / 45s / 60s / 2m / 5m) moved front-and-center in Settings with persistent storage across app restarts + 1-tap shortcut right from the vault list; (3) Optional Biometric Lock on App Storage List (Settings -> Privacy) to require fingerprint/Face ID before revealing .kdbx filenames on the Unlock Screen; (4) Security Audit now excludes Recycle Bin entries and displays a transparent Score Breakdown showing exact point deductions (weak, reused, expired, KDF); (5) Cleaner mobile header, search clear button, and roomier quick-action tap targets. Signed with persistent RSA-4096 keystore (versionCode 703) for seamless in-place updates over v0.7.2."
+          NOTES="CipherPass $TAG (Synced with CipherOne v1.6.0) — Independent Multi-UI Architecture Release: (1) New User Interface Layout picker inside Settings -> Appearance with live wireframe previews: Base Original (Liquid Glass untouched), Bitwarden Pro (clean circular initial avatars, solid high-contrast rows, zero cyber grid & big inputs), Touch Pro Bento XL (ergonomic 52px+ big touch buttons & spacious rounded cards for 1-handed mobile use), and Neo Studio (modern elevated surfaces & floating capsule bottom dock); (2) Keeps all 9 Light/Dark color palettes, KDBX 4.1 + ML-KEM-1024 Post-Quantum armor, offline 2FA/TOTP, long-press password copy, and persistent Android keystore upgrades."
           ok=0
           for attempt in 1 2 3 4; do
             echo "::group::Publish attempt $attempt"
             gh release delete "$TAG" --yes || true
             if gh release create "$TAG" dist-release/* \
-                --title "CipherPass $TAG" \
+                --title "CipherPass $TAG (Synced with CipherOne v1.6.0)" \
                 --notes "$NOTES"; then
               ok=1
               echo "::endgroup::"

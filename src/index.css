@@ -644,3 +644,54 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-primary);
 }
+
+/* =========================================================
+   INDEPENDENT STRUCTURAL UI LAYOUTS (Synced with CipherOne v1.6.0)
+   "classic" (Base Original) is intentionally untouched.
+   ========================================================= */
+[data-pass-layout="vault-pro"] .cyber-grid {
+  background-image: none !important;
+}
+[data-pass-layout="vault-pro"] .cyber-panel {
+  background: var(--bg-surface) !important;
+  border-radius: 1rem !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14) !important;
+  backdrop-filter: none !important;
+}
+[data-pass-layout="vault-pro"] input:not([type="checkbox"]):not([type="range"]),
+[data-pass-layout="vault-pro"] select {
+  min-height: 44px;
+  border-radius: 0.75rem !important;
+}
+
+[data-pass-layout="touch-bento"] .cyber-grid {
+  background-image: none !important;
+}
+[data-pass-layout="touch-bento"] .cyber-panel {
+  border-radius: 1.5rem !important;
+}
+[data-pass-layout="touch-bento"] input:not([type="checkbox"]):not([type="range"]),
+[data-pass-layout="touch-bento"] select {
+  min-height: 48px;
+  border-radius: 1rem !important;
+  font-size: 0.92rem;
+}
+[data-pass-layout="touch-bento"] .cyber-btn-primary {
+  min-height: 48px;
+  border-radius: 1rem !important;
+  font-size: 0.875rem;
+}
+
+[data-pass-layout="neo-studio"] .cyber-grid {
+  background-image: none !important;
+}
+[data-pass-layout="neo-studio"] .cyber-panel {
+  border-radius: 1.5rem !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22) !important;
+}
+[data-pass-layout="neo-studio"] .cyber-btn-primary {
+  border-radius: 9999px !important;
+  min-height: 44px;
+}
+

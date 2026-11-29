@@ -61,6 +61,7 @@ import {
   type UiStyleId,
 } from "./themes";
 import type { EntryDetail, EntrySummary, EntryType, GroupNode, VaultStatus } from "./types";
+import { applyUiLayout, loadSavedUiLayout, type UiLayoutId } from "./uiLayout";
 
 type ActiveTab = "vault" | "totp" | "generator" | "audit" | "settings";
 
@@ -125,6 +126,7 @@ function countGroupRecursive(node: GroupNode): number {
 export const App: React.FC = () => {
   const [theme, setTheme] = useState<ThemeId>(() => loadSavedTheme());
   const [uiStyle, setUiStyle] = useState<UiStyleId>(() => loadSavedUiStyle());
+  const [uiLayout, setUiLayout] = useState<UiLayoutId>(() => loadSavedUiLayout());
   const [fontScale, setFontScale] = useState<FontScaleId>(() => loadSavedFontScale());
   const [maskSubtitles, setMaskSubtitles] = useState<boolean>(() => loadMaskEntrySubtitles());
   const [bgLockSeconds, setBgLockSeconds] = useState<number>(() => loadBackgroundLockSeconds());
@@ -144,6 +146,10 @@ export const App: React.FC = () => {
   useEffect(() => {
     applyUiStyle(uiStyle);
   }, [uiStyle]);
+
+  useEffect(() => {
+    applyUiLayout(uiLayout);
+  }, [uiLayout]);
 
   useEffect(() => {
     applyFontScale(fontScale);
@@ -844,8 +850,15 @@ export const App: React.FC = () => {
     return trail ? trail[trail.length - 1].name : "Vault Root";
   })();
 
+  const isPassPro = uiLayout === "vault-pro";
+  const isPassTouch = uiLayout === "touch-bento";
+  const isPassStudio = uiLayout === "neo-studio";
+
   return (
-    <div className="h-full w-full flex flex-col app-shell overflow-hidden">
+    <div
+      data-pass-layout={uiLayout}
+      className="h-full w-full flex flex-col app-shell overflow-hidden"
+    >
       {/* Top Bar — single safe-top inset */}
       <header className="safe-top px-3 sm:px-4 border-b app-header shrink-0">
         <div className="h-14 flex items-center justify-between gap-2 sm:gap-3">
@@ -1085,11 +1098,13 @@ export const App: React.FC = () => {
               status={status}
               theme={theme}
               uiStyle={uiStyle}
+              uiLayout={uiLayout}
               fontScale={fontScale}
               maskSubtitles={maskSubtitles}
               bgLockSeconds={bgLockSeconds}
               onThemeChange={setTheme}
               onUiStyleChange={setUiStyle}
+              onUiLayoutChange={setUiLayout}
               onFontScaleChange={setFontScale}
               onMaskSubtitlesChange={handleMaskSubtitlesChange}
               onBgLockSecondsChange={handleBgLockSecondsChange}
@@ -1391,7 +1406,11 @@ export const App: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex-1 overflow-y-auto divide-y divide-slate-800/60">
+              <div
+                className={`flex-1 overflow-y-auto ${
+                  isPassTouch ? "space-y-2.5 p-3" : "divide-y divide-slate-800/60"
+                }`}
+              >
                 {entries.length === 0 ? (
                   <div className="p-8 text-center text-xs text-slate-500 space-y-2.5">
                     <p>
@@ -1407,9 +1426,9 @@ export const App: React.FC = () => {
                           setCreatingNew(true);
                           setFocusTotpOnCreate(false);
                         }}
-                        className="px-4 py-2 rounded-xl cyber-btn-primary text-xs font-bold inline-flex items-center gap-1.5"
+                        className="px-4 py-2.5 rounded-xl cyber-btn-primary text-xs font-bold inline-flex items-center gap-1.5"
                       >
-                        <Plus className="w-3.5 h-3.5" />
+                        <Plus className="w-4 h-4" />
                         Add Entry Here
                       </button>
                     )}
@@ -1419,10 +1438,17 @@ export const App: React.FC = () => {
                     const active = selectedEntry?.id === item.id && !creatingNew;
                     const isPressing = pressingEntryId === item.id;
                     const isCopied = copiedEntryId === item.id;
+                    const initialLetter = (item.title || "?").trim().charAt(0).toUpperCase() || "?";
                     return (
                       <div
                         key={item.id}
-                        className={`px-3.5 py-3 flex items-center justify-between gap-2 transition select-none ${
+                        className={`flex items-center justify-between gap-2 transition select-none ${
+                          isPassTouch
+                            ? "rounded-2xl border border-slate-700/70 bg-slate-900/70 px-4 py-3.5 shadow-sm"
+                            : isPassPro || isPassStudio
+                              ? "px-4 py-3.5"
+                              : "px-3.5 py-3"
+                        } ${
                           isCopied
                             ? "bg-emerald-500/15 border-l-2 border-emerald-400"
                             : isPressing
@@ -1453,18 +1479,38 @@ export const App: React.FC = () => {
                             }
                             handleSelectEntry(item.id);
                           }}
-                          className="flex-1 min-w-0 text-left flex items-center gap-2.5"
+                          className="flex-1 min-w-0 text-left flex items-center gap-3"
                         >
-                          <div className="w-9 h-9 rounded-xl bg-[#07090F] border border-slate-800 flex items-center justify-center shrink-0">
+                          <div
+                            className={`flex items-center justify-center shrink-0 font-extrabold ${
+                              isPassPro
+                                ? "w-11 h-11 rounded-full bg-blue-500/18 text-blue-400 border border-blue-400/35 text-sm"
+                                : isPassTouch
+                                  ? "w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 text-base"
+                                  : isPassStudio
+                                    ? "w-10 h-10 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-sm"
+                                    : "w-9 h-9 rounded-xl bg-[#07090F] border border-slate-800"
+                            }`}
+                          >
                             {isCopied ? (
                               <Check className="w-4 h-4 text-emerald-400" />
+                            ) : isPassPro || isPassStudio ? (
+                              <span>{initialLetter}</span>
                             ) : (
                               renderEntryTypeIcon(item.entry_type)
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-sm font-medium text-white truncate">
+                              <span
+                                className={`text-white truncate ${
+                                  isPassTouch
+                                    ? "text-base font-bold"
+                                    : isPassPro || isPassStudio
+                                      ? "text-sm font-bold"
+                                      : "text-sm font-medium"
+                                }`}
+                              >
                                 {item.title || "(Untitled)"}
                               </span>
                               <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700 shrink-0">
@@ -1606,17 +1652,27 @@ export const App: React.FC = () => {
       </div>
 
       {/* Mobile Bottom Navigation — Interactive Sliding Liquid Glass Dock & Adaptive Nav */}
-      <nav className="md:hidden safe-bottom border-t app-bottom-nav shrink-0 select-none">
+      <nav
+        className={`md:hidden safe-bottom border-t app-bottom-nav shrink-0 select-none ${
+          isPassStudio
+            ? "mx-3 mb-2 rounded-full border shadow-xl px-1.5"
+            : isPassTouch
+              ? "px-1 pt-1"
+              : ""
+        }`}
+      >
         <div
           ref={dockRef}
           onTouchStart={handleDockTouchStart}
           onTouchMove={handleDockTouchMove}
           onTouchEnd={handleDockTouchEnd}
           onTouchCancel={handleDockTouchEnd}
-          className="relative h-14 grid grid-cols-5 touch-pan-y"
+          className={`relative grid grid-cols-5 touch-pan-y ${
+            isPassTouch ? "h-16" : isPassPro ? "h-15" : "h-14"
+          }`}
         >
-          {/* Animated Liquid Glass Sliding Lens Pill */}
-          {uiStyle === "liquid-glass" && (
+          {/* Animated Liquid Glass Sliding Lens Pill (Base classic liquid-glass) */}
+          {uiLayout === "classic" && uiStyle === "liquid-glass" && (
             <div
               className={`liquid-dock-slider ${dockDragging ? "dragging" : ""}`}
               style={{
@@ -1637,12 +1693,38 @@ export const App: React.FC = () => {
                 key={item.id}
                 type="button"
                 onClick={() => switchMobileTab(item.id)}
-                className={`relative z-10 flex flex-col items-center justify-center gap-0.5 text-[10px] transition ${
-                  isActive ? "cyber-accent-text font-semibold" : "text-slate-400"
+                className={`relative z-10 flex flex-col items-center justify-center transition ${
+                  isPassTouch
+                    ? `mx-0.5 my-1 gap-1 rounded-2xl text-[11px] font-bold ${
+                        isActive ? "bg-cyan-500/20 cyber-accent-text" : "text-slate-400"
+                      }`
+                    : isPassStudio
+                      ? `mx-0.5 my-1.5 gap-0.5 rounded-full text-[10px] font-bold ${
+                          isActive ? "cyber-btn-primary" : "text-slate-400"
+                        }`
+                      : isPassPro
+                        ? `gap-1 text-[11px] font-semibold ${
+                            isActive ? "cyber-accent-text" : "text-slate-400"
+                          }`
+                        : `gap-0.5 text-[10px] ${
+                            isActive ? "cyber-accent-text font-semibold" : "text-slate-400"
+                          }`
                 }`}
               >
-                <span className={isActive && uiStyle !== "liquid-glass" ? "nav-pill-active" : ""}>
-                  <Icon className="w-4 h-4" />
+                {isPassPro && isActive && (
+                  <span
+                    className="absolute inset-x-3 top-0 h-0.5 rounded-full"
+                    style={{ background: "var(--accent-primary)" }}
+                  />
+                )}
+                <span
+                  className={
+                    uiLayout === "classic" && isActive && uiStyle !== "liquid-glass"
+                      ? "nav-pill-active"
+                      : ""
+                  }
+                >
+                  <Icon className={isPassTouch || isPassPro ? "w-5 h-5" : "w-4 h-4"} />
                 </span>
                 <span>{item.label}</span>
               </button>
